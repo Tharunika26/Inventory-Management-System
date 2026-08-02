@@ -1,0 +1,182 @@
+#include<iostream>
+#include<fstream>
+#include<iomanip>
+#include<cstring>
+using namespace std;
+struct Product
+{
+    int id;
+    char name[30];
+    char category[30];
+    float price;
+    int quantity;
+};
+Product p[100];
+int total=0;
+void addProduct();
+void viewProducts();
+void searchProduct();
+void updateProduct();
+void deleteProduct();
+void sellProduct();
+void lowStock();
+void saveToFile();
+int main()
+{
+    int choice;
+    while(true)
+	{
+        cout<<"\n===== INVENTORY MANAGEMENT SYSTEM =====\n";
+        cout<<"1.Add Product\n2.View Products\n3.Search Product\n4.Update Product\n5.Delete Product\n6.Sell Product\n7.Low Stock Report\n8.Exit\n";
+        cout<<"Enter Choice: ";
+        cin>>choice;
+        switch(choice)
+		{
+            case 1:addProduct();break;
+            case 2:viewProducts();break;
+            case 3:searchProduct();break;
+            case 4:updateProduct();break;
+            case 5:deleteProduct();break;
+            case 6:sellProduct();break;
+            case 7:lowStock();break;
+            case 8:saveToFile(); 
+			cout<<"Data Saved. Thank You!\n"; 
+			return 0;
+            default: cout<<"Invalid Choice\n";
+        }
+    }
+}
+void addProduct()
+{
+    cout<<"ID: ";cin>>p[total].id;
+    cout<<"Name: ";cin>>p[total].name;
+    cout<<"Category: ";cin>>p[total].category;
+    cout<<"Price: ";cin>>p[total].price;
+    cout<<"Quantity: ";cin>>p[total].quantity;
+    total++;
+    cout<<"Product Added Successfully!\n";
+}
+void viewProducts()
+{
+    if(total==0)
+	{ 
+	   cout<<"No Products Available.\n"; return; 
+	}
+    cout<<left<<setw(10)<<"ID"<<setw(20)<<"NAME"<<setw(20)<<"CATEGORY"<<setw(10)<<"PRICE"<<setw(10)<<"QTY"<<endl;
+    for(int i=0;i<total;i++)
+        cout<<left<<setw(10)<<p[i].id<<setw(20)<<p[i].name<<setw(20)<<p[i].category<<setw(10)<<p[i].price<<setw(10)<<p[i].quantity<<endl;
+}
+void searchProduct()
+{
+    int id; bool found=false;
+    cout<<"Enter Product ID: "; cin>>id;
+    for(int i=0;i<total;i++)
+      if(p[i].id==id){
+        found=true;
+        cout<<"Found\nID:"<<p[i].id<<"\nName:"<<p[i].name<<"\nCategory:"<<p[i].category<<"\nPrice:"<<p[i].price<<"\nQuantity:"<<p[i].quantity<<endl;
+      }
+    if(!found) cout<<"Product Not Found\n";
+}
+void updateProduct(){
+    int id; bool found=false;
+    cout<<"Enter Product ID: "; cin>>id;
+    for(int i=0;i<total;i++)
+      if(p[i].id==id){
+        found=true;
+        cout<<"New Name: ";cin>>p[i].name;
+        cout<<"New Category: ";cin>>p[i].category;
+        cout<<"New Price: ";cin>>p[i].price;
+        cout<<"New Quantity: ";cin>>p[i].quantity;
+        cout<<"Updated Successfully\n";
+      }
+    if(!found) cout<<"Product Not Found\n";
+}
+void deleteProduct(){
+    int id; bool found=false;
+    cout<<"Enter Product ID: ";cin>>id;
+    for(int i=0;i<total;i++)
+      if(p[i].id==id){
+        found=true;
+        for(int j=i;j<total-1;j++) p[j]=p[j+1];
+        total--;
+        cout<<"Deleted Successfully\n";
+        break;
+      }
+    if(!found) cout<<"Product Not Found\n";
+}
+void sellProduct()
+{
+    int id, q;
+    char choice;
+    float grandTotal = 0;
+    cout << "\n=====================================\n";
+    cout << "         SALES BILLING SYSTEM\n";
+    cout << "=====================================\n";
+    do
+    {
+        bool found = false;
+        cout << "\nEnter Product ID : ";
+        cin >> id;
+        for(int i = 0; i < total; i++)
+        {
+            if(p[i].id == id)
+            {
+                found = true;
+                cout << "Product Name : " << p[i].name << endl;
+                cout << "Price        : Rs. " << p[i].price << endl;
+                cout << "Available Qty: " << p[i].quantity << endl;
+                cout << "Enter Quantity to Sell : ";
+                cin >> q;
+                if(q <= p[i].quantity)
+                {
+                    float amount = q * p[i].price;
+                    grandTotal += amount;
+                    p[i].quantity -= q;
+                    cout << "\nItem Added to Bill\n";
+                    cout << "-------------------------------------------\n";
+                    cout << "Product  : " << p[i].name << endl;
+                    cout << "Qty      : " << q << endl;
+                    cout << "Amount   : Rs. " << amount << endl;
+                }
+                else
+                {
+                    cout << "\nInsufficient Stock!\n";
+                }
+                break;
+            }
+        }
+        if(!found)
+        {
+            cout << "\nProduct Not Found!\n";
+        }
+        cout << "\nDo you want to add another product? (Y/N): ";
+        cin >> choice;
+    } 
+	while(choice=='Y' || choice=='y');
+    cout << "\n=====================================\n";
+    cout << "            FINAL BILL\n";
+    cout << "=====================================\n";
+    cout << "Sale Successful!\n";
+    cout << "Grand Total : Rs. " << grandTotal << endl;
+    cout << "=====================================\n";
+}
+void lowStock()
+{
+    bool found=false;
+    cout<<left<<setw(10)<<"ID"<<setw(20)<<"NAME"<<setw(10)<<"QTY"<<endl;
+    for(int i=0;i<total;i++)
+      if(p[i].quantity<10)
+	  {
+        found=true;
+        cout<<left<<setw(10)<<p[i].id<<setw(20)<<p[i].name<<setw(10)<<p[i].quantity<<endl;
+      }
+    if(!found) cout<<"No Low Stock Products\n";
+}
+void saveToFile()
+{
+    ofstream file("inventory.txt");
+    for(int i=0;i<total;i++)
+      file<<p[i].id<<" "<<p[i].name<<" "<<p[i].category<<" "<<p[i].price<<" "<<p[i].quantity<<"\n";
+    file.close();
+}
+
